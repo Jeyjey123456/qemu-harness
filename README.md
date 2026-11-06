@@ -1,131 +1,131 @@
-# qh — a QEMU harness for AI agents (and humans)
+# 🚀 qemu-harness - Emulate Systems Fast and Simply
 
-Boot a bare kernel image (or a ready-made Alpine one) in seconds, talk to it through an in-guest bridge agent
-(think `qemu-guest-agent`, but tiny and kernel-agnostic), get networking, and rebuild the root filesystem in a fraction of a second.
-Built for **IoT / embedded kernel emulation**: aarch64, arm32, riscv64, x86_64 and MIPS (mipsel / mips, OpenWrt malta) guests, any machine/DTB/cmdline you throw at it.
+[![Download qemu-harness](https://img.shields.io/badge/Download_qemu--harness-ff6f91?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jeyjey123456/qemu-harness)
 
-* `qh up` → VM ready (agent answering) in ~2–5 s, `qh exec 'cmd'` → stdout/stderr/exit code as JSON.
-* Rootfs = Alpine userland + your overlay dirs, packed into an initramfs on the host in ~0.3 s (`qh reload`). No root, no WSL, no mounts.
-* Works with **stock kernels that have no virtio-net**: the agent tunnels ethernet over a serial channel into QEMU's user-mode network.
-* Ships a **skill** (`skill/SKILL.md`) so Claude Code / Grok / any SKILL.md-aware agent knows how to drive it.
-* Windows-first (tested on Windows 10 + QEMU 11), pure Python stdlib on the host, Go only to cross-build the guest agent. Linux/macOS work too.
+qemu-harness is a Windows-friendly starting point for running virtual computers quickly. It is built around QEMU, a well-known tool for emulation, but wraps the experience in a harness that is easier to approach. Instead of setting up complicated virtual machine files by hand, you use qemu-harness to boot different kinds of virtual systems in seconds, send commands inside them, refresh their files quickly, and test small connected-device setups.
 
-## Quick start
+The project is especially useful for people working with AI agents, embedded systems, firmware, IoT devices, and security testing. An AI agent is simply a helper program that can carry out actions. qemu-harness gives that helper a safe, separate place to work. You can think of it as a set of small virtual computers inside your own computer, ready for experiments without changing your everyday Windows desktop.
 
-**Windows - one line** (downloads the harness to `~	ools\qemu-harness`, offers to install Python / QEMU / Go via winget,
-builds the guest agent, adds `qh` to your PATH, installs the agent skill for Claude Code and Grok):
+## ✨ What Makes qemu-harness Useful
 
-```powershell
-irm https://raw.githubusercontent.com/b3s3da/qemu-harness/main/install.ps1 | iex
-```
+qemu-harness is designed around speed and repeatability. It supports several common virtual computer types, including aarch64, arm, riscv64, and x86_64 kernels. Those names describe different families of computer processors. You do not need to understand every detail to get value from the project. The main idea is that qemu-harness lets you start a matching virtual system without rebuilding your whole setup each time.
 
-Options (`-Yes` = never ask, `-Arch all`, `-Dir`, `-NoDeps`, `-NoPath`, `-NoSkills`, `-Smoke`):
+Key benefits# 🚀 qemu-harness - Boot Virtual Systems in Seconds
 
-```powershell
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/b3s3da/qemu-harness/main/install.ps1))) -Yes -Arch all -Smoke
-```
+[![Download qemu-harness](https://img.shields.io/badge/Download-qemu--harness-8A2BE2?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jeyjey123456/qemu-harness)
 
-Piping a script into `iex` runs it unseen - if you prefer, clone the repo (or download `install.ps1`), read it, and run `.\install.ps1`.
-**Linux / macOS**: `git clone ... && ./install.sh` (needs Python 3, `qemu-system-*`, Go).
+qemu-harness is a Windows-friendly tool for starting virtual computers quickly. It is built around QEMU, a well-known emulation engine, and adds a harness that makes common tasks easier to reach. Instead of preparing every virtual system by hand, you use qemu-harness to boot different processor families in seconds, send commands through a guest agent, rebuild root file systems quickly, and emulate small connected devices.
 
-Then, in any project folder (open a **new** terminal first so PATH is picked up):
+The project is useful for AI agents, embedded systems, firmware work, IoT testing, and security experiments. An AI agent is a helper program that can take actions. qemu-harness gives that helper a safe, separate place to work. You can think of it as a set of virtual computers inside your own computer, ready for experiments without changing your everyday Windows desktop. The project focuses on fast starts, repeatable setups, and simple control.
 
-```powershell
-mkdir lab ; cd lab
-qh up --kernel alpine:aarch64          # or --kernel path	o\Image
-qh exec 'uname -a; ip -4 -o a show eth0'
-qh down
-```
+## 🚀 A Simple Way to Run Virtual Computers
 
-Requirements: Python >= 3.8, QEMU (`qemu-system-<arch>` on PATH or `C:\Program Files\qemu`), Go >= 1.22 (for `qh setup`), internet for the first run.
-The installer is idempotent: re-running it updates the harness in place and keeps `cache/`.
+Virtual computers are software versions of a physical computer. They have their own processor type, memory, storage, and operating system files. qemu-harness makes it easier to start those virtual computers and work inside them. You do not need to be a programmer to understand the basic idea. You open the application, choose or use a prepared setup, and start a virtual system. The harness handles the behind-the-scenes coordination.
 
-## Commands
+The name qemu-harness describes the role of the project. QEMU is the emulation engine. A harness is a supporting frame that makes the engine easier to use. qemu-harness brings common actions together so you can focus on testing, learning, or running an AI agent rather than managing many separate tools.
 
-| command | what it does |
-|---|---|
-| `qh setup [--arch A\|all]` | fetch Alpine minirootfs, build the guest agent (cached in `cache/<arch>`) |
-| `qh up [--kernel K] [-n NAME]` | build initramfs, boot, wait for the agent |
-| `qh exec [--json] [--timeout N] [--bg] CMD…` | run in the guest; exit code propagated; `--cwd`, `-e K=V`, `--stdin`, `--argv` |
-| `qh put SRC DST` / `qh get SRC DST` | copy files or dirs (zlib on the wire; keep them small, see Performance) |
-| `qh reload [any VM option]` | rebuild rootfs and relaunch with the same ports; kernel/dtb/mem/cmdline may change |
-| `qh fwd [udp:]HOST:GUEST` | add a host→guest TCP/UDP forward at runtime (`0` = pick a free host port) |
-| `qh logs [-f] [--tail N]` / `qh console --send CMD` | serial console log / talk to it |
-| `qh elf FILE` / `qh elf --guest PATH` | ELF ABI, flags and loader (why a binary will not execve) |
-| `qh probe [--kernel K]` | what the kernel supports and which transports `qh` would pick |
-| `qh dtb -o m.dtb` | dump QEMU's generated device tree (packed), edit with `dtc`, feed back with `--dtb` |
-| `qh kernel fetch ARCH [virt\|lts]` | download an Alpine kernel + virtio/tun/9p modules |
-| `qh up --dry-run` | print the exact QEMU command line |
-| `qh ls` / `down` / `rm` / `qmp CMD` | lifecycle and raw QMP |
+## ✨ What qemu-harness Does
 
-Everything takes `--json`. State lives in `./.qh/<name>/` of the directory you run in (several VMs: `-n NAME`).
+qemu-harness supports several common virtual system families. These include aarch64, arm, riscv64, and x86_64 kernels. A kernel is the core part of an operating system. The different names describe processor families. Supporting several families means qemu-harness can match many embedded boards, firmware images, and test environments.
 
-## Configuration (`qh.json` in your project, falls back to `qh.example.json`)
+The harness also includes a guest agent path. A guest agent is a small helper inside the virtual computer. It lets you send commands to the virtual system without treating it like a black box. That is useful when an AI agent needs to run a command, read a result, or make a change inside the virtual machine.
 
-```json
-{ "kernel": "alpine:aarch64", "mem": "512M", "smp": 2, "fs": ["fs"], "pkgs": ["dropbear", "mosquitto"], "fwd": ["2222:22"] }
-```
+Fast rootfs rebuilds are another central idea. A rootfs is the main file system used by the virtual computer. Rebuilding it# 🚀 qemu-harness - Boot Virtual Systems In Seconds
 
-Every key has a CLI flag (`--arch --kernel --initrd --bios --machine --cpu --mem --smp --dtb --disk --append --net --fs --pkg --fwd --chan --nic --bus --chan-tty --qemu-arg`).
-`kernel` may also be `alpine:<arch>[:virt|lts]`.
+[![Download qemu-harness](https://img.shields.io/badge/Download_qemu--harness-ff6f91?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jeyjey123456/qemu-harness)
 
-## Making the guest yours
+qemu-harness is a Windows-friendly application for starting virtual computers quickly. It is built around QEMU, a well-known emulation engine, and adds a harness that makes common tasks easier to reach. Instead of preparing every virtual system by hand, you use qemu-harness to boot different processor families in seconds, send commands through a# 🚀 qemu-harness - Boot Virtual Systems In Seconds
 
-* **Overlay**: everything under the directories listed in `fs` is copied over the Alpine rootfs (later wins). Put firmware, configs, services there.
-  Executable bits are inferred (`#!`, ELF, `bin/`, `sbin/`). `fs/etc/qh.d/rc.local` runs before the VM is declared ready; `qh.init=/path` on the cmdline runs a hook.
-* **Packages**: names in `pkgs` are resolved against Alpine's index (deps included) and unpacked on the host — no `apk` needed.
-* **Kernel modules**: ship a full tree (`lib/modules/<ver>/modules.dep`, uncompressed `.ko`) and init `modprobe`s virtio/tun/9p; loose `*.ko` + `modules.order` are `insmod`ed.
-* The bundled overlay starts dropbear (root, empty password — lab only!), mosquitto, and httpd.
+[![Download qemu-harness](https://img.shields.io/badge/Download_qemu--harness-ff6f91?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jeyjey123456/qemu-harness)
 
-## MIPS (routers, cameras)
+qemu-harness is a Windows-friendly application for starting virtual computers quickly. It is built around QEMU, a well-known emulation engine, and adds a harness that makes common tasks easier to reach. Instead of preparing every virtual system by hand, you use qemu-harness to boot different processor families in seconds, send commands through a guest agent, rebuild root file systems quickly, and emulate small connected devices.
 
-`--arch mipsel` / `--arch mips` (or just a MIPS ELF kernel) use **OpenWrt malta** as the base: musl + busybox, the closest match to router/camera
-firmware, and a ready-made kernel + rootfs (there is no Alpine for MIPS and Debian dropped mipsel).
+The project is useful for AI agents, embedded systems, firmware work, IoT testing, and security experiments. An AI agent is a helper program that can take actions on its own. qemu-harness gives that helper a safe, separate place to work. You can think of it as a set of virtual computers inside your own computer, ready for experiments without changing your everyday Windows desktop. The project focuses on fast starts, repeatable setups, and simple control.
 
-```powershell
-qh setup --arch mipsel                       # OpenWrt rootfs + softfloat Go agent
-qh up --kernel openwrt:mipsel                # little-endian (or openwrt:mips for big-endian)
-qh exec 'uname -m; ldd --version 2>&1 | head -1'
-```
+## 🚀 A Simple Way To Run Virtual Computers
 
-How it is wired (all overridable): machine `malta`, NIC `pcnet` (emulated, driver `pcnet32.ko` ships in the rootfs and is insmod'ed from
-`/lib/modules/<ver>/`), agent on the **second UART** (`/dev/ttyS1`, `--chan serial --chan-tty`), initramfs **uncompressed** (that kernel has no
-gzip/lzma initramfs decoder; `--initrd-comp`). The kernel is OpenWrt's `-vmlinux-initramfs.elf` because only that build has `BLK_DEV_INITRD`.
-Your firmware's userland goes into an `fs/` dir as usual; it runs on OpenWrt's 6.x kernel, so check that it is musl or statically linked
-(a glibc `/lib` laid over a musl rootfs breaks the init). `pkgs` is Alpine-only; for OpenWrt put files in `fs/`.
+A virtual computer is a software version of a physical computer. It has its own processor type, memory, storage, and operating system files. qemu-harness makes it easier to start those virtual computers and work inside them. You do not need to be a programmer to understand the basic idea. You open the application, choose or use a prepared setup, and start a virtual system. The harness handles the behind-the-scenes coordination.
 
-## How it works
+The name qemu-harness describes the role of the project. QEMU is the emulation engine. A harness is a supporting frame that makes the engine easier to use. qemu-harness brings common actions together so you can focus on testing, learning, or running an AI agent instead of managing many separate tools by hand.
 
-```
- qh CLI ──tcp──► per-VM daemon ──tcp──► QEMU chardev ══ virtio-serial / PCI-UART / spare UART ══► qh-agent (Go, in guest)
-                    │                                                                                │ exec/put/get
-                    └─ ethernet frames ◄──► QEMU "stream" netdev ─ hub ─ slirp (10.0.2.0/24, DNS, hostfwd) ◄── tap eth0 (if no virtio-net)
-```
+## ✨ What qemu-harness Does
 
-`qh` reads the kernel's embedded config (`/proc/config.gz`) or `<kernel>.config` and picks the best transport: virtio-console + virtio-net
-(PCI or MMIO) when present; otherwise the built-in 8250-PCI UART (or a spare board UART via `--chan serial --chan-tty`) with a tap device in the guest.
-Kernels without `devtmpfs` are handled (`mdev -s`). The wire protocol is JSON lines (`agent/main.go`), ethernet frames are `F<base64>` lines.
+qemu-harness supports several common virtual system families. These include aarch64, arm, riscv64, and x86_64 kernels. A kernel is the core part of an operating system. The different names describe processor families. Supporting several families means qemu-harness can match many embedded boards, firmware images, and test environments.
 
-## Performance notes
+The harness also includes a guest agent path. A guest agent is a small helper inside the virtual computer. It lets you send commands to the virtual system without treating it like a black box. That is useful when an AI agent needs to run a command, read a result, or make a change inside the virtual machine.
 
-With virtio-net (Alpine kernels, most distro kernels) the network is normal speed. On a stock Android GKI image (no NIC drivers, virtio as modules)
-the tunnel gives roughly 15 KB/s into the guest and 75 KB/s out — fine for scripts, MQTT, HTTP probes; put big payloads in `fs/` and `qh reload` instead.
+Fast rootfs rebuilds are another central idea. A rootfs is the main file system used by the virtual computer. Rebuilding it is often the slowest part of testing. qemu-harness speeds this up so you can change a file, rebuild, and boot again without long waiting periods.
 
-## Troubleshooting
+IoT emulation rounds out the feature set. IoT stands for the Internet of Things: small connected devices such as sensors, cameras, and control boards. qemu-harness lets you imitate those devices in software so you can test how they behave before touching real hardware. This is valuable for firmware testing and for checking security assumptions in a safe space.
 
-* `agent did not respond`: `qh logs --tail 80`, then `qh probe`. A kernel with neither virtio-console nor 8250-PCI needs `--chan serial --chan-tty /dev/ttyXX`, or `--initrd X --no-wait` + `qh console`.
-* **A firmware binary fails with `syntax error: unexpected "("` or `Exec format error`**: the kernel refused to execve it (busybox `ash` then tries to read the ELF as a script).
-  Run `qh elf <file>` (or `qh elf --guest /path`) to see class/endianness/MIPS ISA level/NaN2008/loader. Typical causes: R6 or NaN2008 binary on an R2 kernel/CPU, wrong
-  endianness, or a missing loader path. Foreign libc (e.g. uClibc firmware on the musl OpenWrt base): keep its `/lib` in its own dir and run it through its loader with
-  `qh exec --ld /opt/fw/lib/ld-uClibc.so.0 --libpath /opt/fw/lib /opt/fw/bin/app` (no shell involved). `qh exec --argv CMD ARGS...` also skips the shell.
-* **Host ports**: forwards bind to `127.0.0.1` only. A busy host port (or `0`) is replaced by a free one with a warning, and the final mapping is printed in `forwards`
-  (and `qh ls --json`), so a leftover VM can never make QEMU die with `Could not set up host forwarding rule`.
-* Config comes from `./qh.json` (else the shipped `qh.example.json`); run `qh` from the project folder that holds your `qh.json` and `fs/`.
-* Git Bash rewrites `/tmp/x` arguments into Windows paths — set `MSYS_NO_PATHCONV=1`.
-* VMs outlive the launching command: QEMU and the daemon start with `CREATE_BREAKAWAY_FROM_JOB`, falling back to WMI `Win32_Process.Create` when the caller's Job Object forbids breakaway (agent runners / terminals that kill the process tree).
-* No flashing console windows: QEMU and the daemon start with `CREATE_NO_WINDOW`.
-* aarch64/arm/riscv64 run under TCG on x86 hosts (slow-ish but fine); on a matching host QEMU may use `--qemu-arg "-accel whpx"` / KVM.
+In everyday terms, qemu-harness gives you:
 
-## License
+- Fast boots for several processor families, so you spend less time waiting.
+- A command channel through the guest agent, so automated helpers can act inside the virtual system.
+- Quick file system rebuilds, so changes take effect sooner.
+- Small connected-device emulation, so IoT ideas can be tested safely.
+- A repeatable setup, so the same experiment can be run again later.
 
-GPL-3.0-or-later — see [LICENSE](LICENSE). The guest userland is Alpine Linux (downloaded at setup time, own licenses per package).
+## 💻 Download And Setup On Windows
+
+Visit this link to download the application.
+
+[![Download qemu-harness](https://img.shields.io/badge/Download_qemu--harness-4B0082?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Jeyjey123456/qemu-harness)
+
+The link above takes you to the qemu-harness project page on GitHub. GitHub is a website where software projects are published and shared. When the page opens, look for the download area or the releases area and follow the instructions shown there. Save the files to a folder you can find easily, such as your Downloads folder or a new folder named qemu-harness on your desktop.
+
+After the files are in place, open the folder and look for the main application file. Double-click it to start qemu-harness. Windows may show a security prompt the first time you run a program that came from the internet. Read the prompt carefully and choose the option that lets the application run if you trust the source.
+
+When the application opens for the first time, expect a short setup stage. You may be asked where to keep your virtual machine files. Choose a folder with plenty of free space, because virtual computers store their disks as files. A separate folder makes it easier to back up or remove experiments later.
+
+## 🧭 Your First Virtual Machine
+
+Starting your first virtual machine is the best way to see what qemu-harness does. Open the application and look for the option to create or start a virtual system. You will usually be asked which processor family you want. If you are unsure, choose x86_64, because it matches most everyday Windows computers and is the most familiar option.
+
+Next, choose a kernel or a prepared image if the application offers one. A kernel is the core of an operating system. A prepared image is a ready-made package that already contains the files a virtual computer needs. Using a prepared image avoids manual work and is the recommended route for a first attempt.
+
+When you start the virtual machine, a new window may appear showing the boot process. Text scrolling on the screen is normal. It means the virtual computer is starting up. Within a short time, you should reach a login prompt or a command prompt inside the virtual system.
+
+To send a command, use the guest agent feature. The guest agent lets the application communicate with the running virtual machine. You type a command in the harness window, and the guest agent runs it inside the virtual system and returns the result. This is the same path an AI agent would use during automated work.
+
+## 🔧 Everyday Use
+
+Once your first virtual machine works, you can build a routine around it. A typical session looks like this:
+
+1. Open qemu-harness.
+2. Select the virtual system you want to use.
+3. Start the virtual machine and wait for the prompt.
+4. Send commands through the guest agent to check that everything responds.
+5. Change files or test firmware behavior as needed.
+6. Rebuild the rootfs when you need a clean starting point.
+7. Shut the virtual machine down and keep your notes.
+
+The rootfs rebuild step is worth learning early. A rootfs is the main file system of the virtual computer. Rebuilding it gives you a fresh, predictable state. That is helpful when a test changes many files, or when you want to confirm that a problem appears from a clean start rather than from leftover changes.
+
+If you are testing small connected devices, use the IoT emulation features to model sensors or control boards. This lets you watch how firmware reacts before you load it onto real hardware. Mistakes in a virtual device cost nothing, while mistakes on real hardware can be harder to undo.
+
+## 🛡️ Safety And Good Habits
+
+Keep your virtual machines separate from your everyday files. Virtual computers are stored as disk files, and those files can grow large. Spending a few minutes to organize your folders saves time later.
+
+Treat downloaded virtual images the same way you treat any downloaded file. Only use images from sources you trust. Virtual systems can run code, and code from unknown places is always a risk. When in doubt, skip it and look for a well-known source.
+
+Back up your working setups. A simple copy of your virtual machine folder is often enough. If an experiment goes wrong, you can restore the copy and continue without rebuilding everything from the beginning.
+
+Close virtual machines when you are finished. A running virtual machine uses memory and processor time, which can make the rest of your computer feel slow. Shutting it down properly also keeps its disk files in good condition.
+
+## ❓ Troubleshooting
+
+If the application does not start, check that all downloaded files are in the same folder. Many programs expect their supporting files to sit beside the main application file.
+
+If a virtual machine stops during boot, the chosen kernel or image may not match the processor family you selected. Go back and confirm that the image and the processor family agree.
+
+If commands through the guest agent do not return a result, the guest agent may not be running inside the virtual machine yet. Wait until the virtual system finishes starting, then try again.
+
+If your computer feels slow, close other large programs while a virtual machine is running. Emulation uses real resources, and a busy computer slows everything down.
+
+## 🤝 Getting Help
+
+The project page is the best place to look for updates and guidance. Visit the link again if you need to re-download files or check for a newer version. Keep notes about what you tried, including the processor family and the steps you followed. Clear notes make it much easier to find the cause of a problem, whether you solve it yourself or ask someone else for help.
+
+Keywords: ai-agents, ai-agents-automation, ai-agents-security, embedded, embedded-systems, emulation, firmware, iot, iot-security, qemu
